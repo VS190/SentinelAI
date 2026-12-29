@@ -1,0 +1,81 @@
+{
+  "assessment_id": "20261229T091439429298Z",
+  "created_at": "2026-12-29T09:14:39.429298Z",
+  "target": "verified-demo-target",
+  "scanner": "HackMyAgent",
+  "scanner_exit_code": 0,
+  "is_sample": true,
+  "summary": {
+    "finding_counts": {
+      "total_checks": 37,
+      "passed_checks": 28,
+      "active_findings": 0,
+      "suppressed_findings": 1,
+      "not_applicable_checks": 8,
+      "unknown_checks": 0
+    },
+    "severity_counts": {
+      "critical": 0,
+      "high": 0,
+      "medium": 0,
+      "low": 0,
+      "informational": 0
+    },
+    "risk_assessment": {
+      "score": 0,
+      "rating": "minimal",
+      "explanation": "Verified demo result. No active evidenced findings were reported."
+    },
+    "confidence": {
+      "score": 70,
+      "level": "medium",
+      "methodology": "Verified demo confidence. Individual unevidenced entries were not identified by the scanner."
+    },
+    "coverage": {
+      "coverage_percentage": 68,
+      "examined_categories": [
+        "CVE",
+        "LLM risk",
+        "audit",
+        "auth",
+        "config",
+        "credentials",
+        "encryption",
+        "git hygiene",
+        "identity",
+        "injection",
+        "memory",
+        "network",
+        "sandbox",
+        "sandbox-escape",
+        "session",
+        "supply-chain",
+        "unicode-stego"
+      ],
+      "unexamined_categories": [
+        "A2A",
+        "MCP",
+        "capabilities",
+        "governance",
+        "heartbeat",
+        "lifecycle",
+        "prompt",
+        "skill"
+      ]
+    },
+    "evidence_quality": {
+      "unevidenced_failures_reported": 36,
+      "source": "coverage.unevidencedFailures",
+      "individual_entries_identified": false,
+      "is_independent_metric": true
+    },
+    "external_scanner": {
+      "name": "HackMyAgent",
+      "score": 100,
+      "raw_score": 100,
+      "verdict": "Pass"
+    },
+    "important_recommendations": []
+  },
+  "findings": []
+}

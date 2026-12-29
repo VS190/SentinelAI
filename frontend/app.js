@@ -5,6 +5,7 @@ const state = {
   filter: "all",
   view: "overview",
   reference: false,
+  publicMode: false,
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -40,9 +41,16 @@ function ratingClass(value) {
 
 async function loadHealth() {
   try {
-    await api("/api/health");
+    const health = await (await api("/api/health")).json();
     $("#backendStatus").textContent = "Connected";
     $(".status-dot").classList.remove("down");
+    state.publicMode = health.mode === "public-demo";
+    if (state.publicMode) {
+      $("#startButton").disabled = true;
+      $("#startButton").textContent = "Live assessment unavailable";
+      $("#runStatus").textContent =
+        "This public demo is read-only. Start an authorized local assessment in controlled environment.";
+    }
   } catch (_) {
     $("#backendStatus").textContent = "Unavailable";
     $(".status-dot").classList.add("down");
@@ -125,7 +133,11 @@ function renderAssessment() {
   $("#coverageMini").style.width = `${pct}%`;
   $("#confidenceBar").style.width = `${Number(confidence.score || 0)}%`;
   $("#riskRing").style.setProperty("--p", Number(risk.score || 0));
-  $("#referenceNotice").hidden = !state.reference;
+  $("#referenceNotice").hidden = !state.reference && !assessment.is_sample;
+  if (assessment.is_sample) {
+    $("#referenceNotice").innerHTML =
+      "<strong>Verified sample assessment</strong><span>This is a clearly labelled published demo result, not a new live scan.</span>";
+  }
   $("#downloadButton").title = state.reference ? "Not available for reference data" : "";
   $("#lastInfo").textContent = state.reference ? "Reference data" : `Target ${assessment.target || "unknown"}, ${formatTimestamp(assessment.created_at)}`;
   $("#coverageBar").style.width = `${Number(coverage.coverage_percentage || 0)}%`;

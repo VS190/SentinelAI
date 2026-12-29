@@ -66,3 +66,9 @@ Reports are stored locally for history. Raw reports remain excluded from Git and
 - Report downloads omit the raw scanner report.
 - Environment files and credentials are excluded from Git.
 - Historical reports remain local and are not deleted.
+
+## Public Deployment Mode
+
+The public Docker deployment uses read-only demo mode. It serves a packaged, sanitized verified assessment and does not expose raw scanner reports or execute subprocess commands.
+
+Live assessment execution requires separate controlled configuration, authentication, persistent storage, and approval outside this public deployment.

@@ -158,3 +158,27 @@ Dashboard screenshots can be added here after capture. Screenshot files should n
 cd C:\Users\sujay\SentinelAI\backend
 .\.venv\Scripts\python.exe -m pytest -q
 ```
+
+## Public Deployment
+
+The public deployment is deliberately read-only. Visitors can view the verified sample assessment and sanitized reports, but live scanner execution is disabled.
+
+Recommended platform: Render Web Service using Docker.
+
+1. Push this repository to GitHub.
+2. In Render, select **New > Web Service** and connect `VS190/SentinelAI`.
+3. Choose Docker as the runtime.
+4. Use `/api/health` as the health-check path.
+5. Add these environment variables:
+
+| Variable | Value |
+|---|---|
+| `ARTEMIS_PUBLIC_DEMO_MODE` | `true` |
+| `ARTEMIS_ENABLE_LIVE_ASSESSMENTS` | `false` |
+| `ARTEMIS_LOG_LEVEL` | `INFO` |
+
+The container start command is generated from `Dockerfile`. HTTPS is provided by the hosting platform.
+
+The public demo does not require database storage because it serves a packaged sanitized assessment. Local live assessments continue to use the existing JSON report directory and remain disabled when the public variables are set.
+
+For a controlled live deployment, authentication and persistent storage must be added before enabling `ARTEMIS_ENABLE_LIVE_ASSESSMENTS=true`.

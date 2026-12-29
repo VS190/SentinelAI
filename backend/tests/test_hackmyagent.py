@@ -239,6 +239,7 @@ def test_report_storage_failure(monkeypatch, tmp_path):
 
 
 def test_compact_api_response(monkeypatch):
+    monkeypatch.setattr("app.api.assessments.LIVE_ASSESSMENTS_ENABLED", True)
     saved = {
         "assessment_id": "20260101",
         "created_at": "2026-01-01T00:00:00+00:00",
@@ -274,6 +275,7 @@ def test_compact_api_response(monkeypatch):
 
 
 def test_existing_saved_report_evidence_quality(monkeypatch):
+    monkeypatch.setattr("app.api.assessments.LIVE_ASSESSMENTS_ENABLED", True)
     report_path = Path(__file__).resolve().parents[2] / "reports" / "assessment-20261229T091439429298Z.json"
     saved = json.loads(report_path.read_text(encoding="utf-8"))
     saved["summary"] = hackmyagent.summarize_findings(saved["raw_report"])
@@ -362,6 +364,24 @@ def test_assessment_history_and_existing_detail(monkeypatch, tmp_path):
     assert body["assessment"]["finding_counts"]["total_checks"] == 1
     assert body["findings"][0]["check_id"] == "PASS-1"
     assert "raw_report" not in body
+
+
+def test_public_demo_history_and_live_scan_disabled(monkeypatch):
+    monkeypatch.setattr("app.api.assessments.PUBLIC_DEMO_MODE", True)
+    monkeypatch.setattr("app.api.assessments.LIVE_ASSESSMENTS_ENABLED", False)
+    client = TestClient(app)
+
+    history = client.get("/api/assessments/history")
+    assert history.status_code == 200
+    assert len(history.json()) == 1
+    assert history.json()[0]["is_sample"] is True
+    assert history.json()[0]["total_checks"] == 37
+
+    response = client.post(
+        "/api/assessments",
+        json={"target_path": "target-demo"},
+    )
+    assert response.status_code == 503
 
 
 def test_missing_and_invalid_assessment_ids(monkeypatch, tmp_path):

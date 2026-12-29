@@ -15,6 +15,7 @@ from app.services.hackmyagent import (
     summarize_findings,
     classify_checks,
 )
+from app.config import LIVE_ASSESSMENTS_ENABLED, PUBLIC_DEMO_MODE
 
 router = APIRouter(
     prefix="/api/assessments",
@@ -31,6 +32,8 @@ class AssessmentRequest(BaseModel):
 
 
 ASSESSMENT_ID_PATTERN = re.compile(r"^\d{8}T\d{12}Z$")
+PUBLIC_DEMO_ASSESSMENT_ID = "20261229T091439429298Z"
+PUBLIC_DEMO_PATH = Path(__file__).resolve().parents[1] / "data" / "verified_demo_assessment.json"
 
 
 def _validate_assessment_id(assessment_id: str) -> None:
@@ -40,6 +43,14 @@ def _validate_assessment_id(assessment_id: str) -> None:
 
 def _load_assessment(assessment_id: str) -> dict[str, Any]:
     _validate_assessment_id(assessment_id)
+    if PUBLIC_DEMO_MODE and assessment_id == PUBLIC_DEMO_ASSESSMENT_ID:
+        try:
+            saved = json.loads(PUBLIC_DEMO_PATH.read_text(encoding="utf-8"))
+            if isinstance(saved, dict):
+                return saved
+        except (OSError, json.JSONDecodeError):
+            raise HTTPException(status_code=500, detail="The demo assessment is unavailable.")
+
     report_path = REPORT_DIR / f"assessment-{assessment_id}.json"
     try:
         resolved = report_path.resolve(strict=True)
@@ -103,6 +114,7 @@ def _dashboard_summary(saved: dict[str, Any]) -> dict[str, Any]:
             "evidence_quality": evidence_quality,
             "external_scanner": external_scanner,
             "important_recommendations": summary.get("important_recommendations", []),
+            "is_sample": saved.get("is_sample", False),
         }
 
     if isinstance(raw_report, dict):
@@ -120,6 +132,14 @@ def _dashboard_summary(saved: dict[str, Any]) -> dict[str, Any]:
 
 
 def _finding_details(saved: dict[str, Any]) -> list[dict[str, Any]]:
+    public_findings = saved.get("findings")
+    if isinstance(public_findings, list):
+        details: list[dict[str, Any]] = []
+        for item in public_findings:
+            if isinstance(item, dict):
+                details.append(item)
+        return details
+
     raw_report = saved.get("raw_report")
     if not isinstance(raw_report, dict):
         return []
@@ -176,6 +196,30 @@ def _finding_details(saved: dict[str, Any]) -> list[dict[str, Any]]:
 
 @router.get("/history")
 def assessment_history():
+    assessments = []
+    if PUBLIC_DEMO_MODE:
+        try:
+            saved = json.loads(PUBLIC_DEMO_PATH.read_text(encoding="utf-8"))
+            summary = _dashboard_summary(saved)
+            risk = summary.get("risk_assessment") or {}
+            confidence = summary.get("confidence") or {}
+            coverage = summary.get("coverage") or {}
+            findings = summary.get("finding_counts") or {}
+            assessments.append({
+                "assessment_id": PUBLIC_DEMO_ASSESSMENT_ID,
+                "created_at": saved.get("created_at"),
+                "target": "verified-demo-target",
+                "risk_score": risk.get("score"),
+                "risk_rating": risk.get("rating"),
+                "confidence_score": confidence.get("score"),
+                "coverage_percentage": coverage.get("coverage_percentage"),
+                "total_checks": findings.get("total_checks"),
+                "is_sample": True,
+            })
+        except (OSError, json.JSONDecodeError, HTTPException):
+            return assessments
+        return assessments
+
     try:
         reports_root = REPORT_DIR.resolve(strict=True)
     except (OSError, RuntimeError):
@@ -251,6 +295,11 @@ def download_assessment(assessment_id: str):
 
 @router.post("")
 def create_assessment(request: AssessmentRequest):
+    if not LIVE_ASSESSMENTS_ENABLED:
+        raise HTTPException(
+            status_code=503,
+            detail="Live assessments are disabled in public demo mode.",
+        )
 
     try:
         result = run_security_scan(request.target_path)

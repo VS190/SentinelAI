@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: artemis
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: ARTEMIS_PUBLIC_DEMO_MODE
+        value: "true"
+      - key: ARTEMIS_ENABLE_LIVE_ASSESSMENTS
+        value: "false"
+      - key: ARTEMIS_LOG_LEVEL
+        value: INFO
