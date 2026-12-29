@@ -1,4 +1,10 @@
-# SentinelAI Presentation Guide
+# ARTEMIS Presentation Guide
+
+**ARTEMIS**
+
+**AI Agent Security Assessment Framework**
+
+**Tagline:** Securing the Next Generation of Autonomous AI Agents.
 
 ## Recommended Length
 
@@ -6,7 +12,7 @@ Use 8 to 10 slides and 7 to 10 minutes.
 
 ## Suggested Slide Order
 
-1. Title: SentinelAI - AI Agent Security Assessment Dashboard
+1. Title: ARTEMIS - AI Agent Security Assessment Framework
 2. Problem: AI-agent security checks are difficult to interpret and present consistently
 3. Solution: A local assessment dashboard with classification and evidence reporting
 4. Architecture: Browser, FastAPI, assessment engine, HackMyAgent, and local reports
@@ -21,7 +27,7 @@ Use 8 to 10 slides and 7 to 10 minutes.
 
 Keep the explanation simple:
 
-- SentinelAI is not a new scanner.
+- ARTEMIS is not a new scanner.
 - It organizes HackMyAgent output into understandable metrics.
 - Passed, active, suppressed, not applicable, unknown, and evidence quality are kept separate.
 - The dashboard does not change or overwrite the raw assessment history.

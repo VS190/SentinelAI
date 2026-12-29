@@ -9,7 +9,7 @@ from app.api.assessments import router as assessment_router
 
 
 app = FastAPI(
-    title="SentinelAI",
+    title="ARTEMIS",
     description="AI Agent Security Assessment Framework",
     version="0.2.0",
 )
@@ -24,7 +24,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 @app.get("/")
 def root():
     return {
-        "name": "SentinelAI",
+        "name": "ARTEMIS",
         "description": "AI Agent Security Assessment Framework",
         "version": "0.2.0",
         "status": "running",
@@ -35,7 +35,7 @@ def root():
 def health():
     return {
         "status": "healthy",
-        "service": "SentinelAI Backend",
+        "service": "ARTEMIS Backend",
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 

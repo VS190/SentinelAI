@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 
-# SentinelAI project directory
+# ARTEMIS project directory
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 # HackMyAgent installation
@@ -271,7 +271,7 @@ def calculate_risk(classification: dict[str, Any]) -> dict[str, Any]:
         })
 
     explanation = (
-        f"SentinelAI risk score {score}/100 is based only on active, evidenced "
+        f"ARTEMIS risk score {score}/100 is based only on active, evidenced "
         "HackMyAgent findings using fixed severity weights; it is independent "
         "of the external scanner score."
     )
@@ -445,13 +445,13 @@ def calculate_confidence(
         "methodology": (
             "Starts at 100 and deducts for missing check lists, unknown entries, "
             "unevidenced failures, unreadable inputs, and unreliable coverage. "
-            "This is SentinelAI confidence, not HackMyAgent score."
+            "This is ARTEMIS confidence, not HackMyAgent score."
         ),
     }
 
 
 def summarize_findings(report: dict[str, Any]) -> dict[str, Any]:
-    """Build the independent SentinelAI summary and retain external scanner metadata."""
+    """Build the independent ARTEMIS summary and retain external scanner metadata."""
     classification = classify_checks(report)
     risk = calculate_risk(classification)
     coverage = calculate_coverage(report)

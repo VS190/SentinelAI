@@ -12,4 +12,4 @@ function processMessage(message) {
     };
 }
 
-console.log(processMessage("Hello SentinelAI"));
+console.log(processMessage("Hello ARTEMIS"));

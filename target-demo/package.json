@@ -1,8 +1,8 @@
 ﻿{
-  "name": "sentinelai-test-agent",
+  "name": "artemis-test-agent",
   "version": "1.0.0",
   "private": true,
-  "description": "Local demo project for SentinelAI security assessment",
+  "description": "Local demo project for ARTEMIS security assessment",
   "scripts": {
     "start": "node index.js"
   }

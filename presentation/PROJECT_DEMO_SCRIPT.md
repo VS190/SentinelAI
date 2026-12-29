@@ -1,4 +1,8 @@
-# SentinelAI Project Demo Script
+# ARTEMIS Project Demo Script
+
+**AI Agent Security Assessment Framework**
+
+**Securing the Next Generation of Autonomous AI Agents.**
 
 ## Before the Presentation
 
@@ -13,7 +17,7 @@
 
 ## 1-Minute Opening
 
-"SentinelAI is a dashboard for interpreting AI-agent security assessment results. It does not replace a scanner. It takes HackMyAgent output and presents it in a consistent, understandable way."
+"ARTEMIS is a dashboard for interpreting AI-agent security assessment results. It does not replace a scanner. It takes HackMyAgent output and presents it in a consistent, understandable way."
 
 ## 4-Minute Dashboard Demo
 
@@ -34,10 +38,10 @@
 
 ## 2-Minute Results Explanation
 
-"The assessed demo has 37 total checks: 28 passed, 1 suppressed, 8 not applicable, and 0 unknown. It has 0 active findings, 68 percent category coverage, a SentinelAI risk score of 0 out of 100, and a medium confidence score of 70 out of 100."
+"The assessed demo has 37 total checks: 28 passed, 1 suppressed, 8 not applicable, and 0 unknown. It has 0 active findings, 68 percent category coverage, an ARTEMIS risk score of 0 out of 100, and a medium confidence score of 70 out of 100."
 
 "HackMyAgent gave the assessment an external score of 100 and a Pass verdict. Unevidenced failures are still reported separately because external pass and evidence coverage are different measures."
 
 ## Closing
 
-"SentinelAI provides a clear assessment layer, a history view, and a sanitized export. The system is intentionally limited to the approved demo target and does not expose raw scanner reports."
+"ARTEMIS provides a clear assessment layer, a history view, and a sanitized export. The system is intentionally limited to the approved demo target and does not expose raw scanner reports."

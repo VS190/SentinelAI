@@ -1,4 +1,6 @@
-# SentinelAI Architecture
+# ARTEMIS Architecture
+
+**AI Agent Security Assessment Framework**
 
 ## Architecture Diagram
 

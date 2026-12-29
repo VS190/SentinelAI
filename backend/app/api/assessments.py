@@ -244,7 +244,7 @@ def download_assessment(assessment_id: str):
         content=content,
         media_type="application/json",
         headers={
-            "Content-Disposition": f'attachment; filename="sentinelai-{assessment_id}.json"',
+            "Content-Disposition": f'attachment; filename="artemis-{assessment_id}.json"',
         },
     )
 

@@ -1,4 +1,4 @@
-﻿# SentinelAI Test Agent
+﻿# ARTEMIS Test Agent
 
 A small local-only mock project for testing static security assessment.
 
