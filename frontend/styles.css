@@ -128,3 +128,29 @@ tbody tr:hover { background: var(--surface-2); }
   .history-item { grid-template-columns: 1fr 1fr; }
   .history-id { grid-column: 1/-1; }
 }
+
+/* ARTEMIS refresh */
+.brand-mark{width:36px;height:40px;fill:#0b2740;stroke:var(--cyan);stroke-width:2;background:none;border:0;box-shadow:none}
+.nav-item{display:flex;gap:10px;align-items:center}
+.nav-item svg{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7}
+.eyebrow{display:none}#modalCheckId{display:block}
+.muted{color:var(--muted);margin:4px 0;line-height:1.6}
+.status-dot.down{background:var(--red)}
+.overview-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ring{width:132px;height:132px;border-radius:50%;display:grid;place-content:center;background:radial-gradient(var(--surface) 58%,transparent 60%),conic-gradient(var(--cyan) calc(var(--p,0)*1%),var(--border) 0)}
+#confidenceBar,#coverageMini{height:100%;background:var(--cyan)}
+.count-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:12px 0}
+#classificationGrid{display:contents}
+.donut-wrap{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+#donut{width:150px;height:150px;border-radius:50%;mask:radial-gradient(transparent 52%,#000 53%)}
+#legend{list-style:none;padding:0;line-height:2}#legend i{display:inline-block;width:10px;height:10px;margin-right:8px}
+.panel{margin-bottom:12px}.narrow{max-width:620px}
+.narrow label,.narrow select{display:block;margin:10px 0}
+select{width:100%;padding:10px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:7px}
+#runStatus{margin-top:16px}a.secondary-button{text-decoration:none}
+.history-item{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:10px;align-items:center}
+.desc{display:block;color:var(--muted);max-width:44ch;margin-top:3px}
+button:focus-visible,a:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:980px){.count-strip{grid-template-columns:repeat(3,1fr)}.history-item{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.app-shell{display:block}.sidebar nav{grid-template-columns:1fr 1fr}.sidebar-status{margin-top:12px}.overview-grid{grid-template-columns:1fr}.count-strip,.history-item{grid-template-columns:1fr 1fr}.topbar{flex-wrap:wrap;gap:10px}main{padding:16px}}

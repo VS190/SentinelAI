@@ -11,16 +11,13 @@
   <div class="app-shell">
     <aside class="sidebar">
       <div class="brand">
-        <div class="brand-mark">S</div>
+        <svg class="brand-mark" viewBox="0 0 40 44" aria-hidden="true"><path d="M20 2 37 9v12c0 11-7 18-17 21C10 39 3 32 3 21V9z"/><path d="m12 30 8-18 8 18m-13-6h10"/></svg>
         <div>
           <strong>ARTEMIS</strong>
           <span>AI Agent Security</span>
         </div>
       </div>
-      <nav>
-        <button class="nav-item active" data-view="overview">Overview</button>
-        <button class="nav-item" data-view="history">Assessment history</button>
-      </nav>
+      <nav><button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>Overview</button><button class="nav-item" data-view="new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New assessment</button><button class="nav-item" data-view="history"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v5l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>Assessment history</button><button class="nav-item" data-view="findings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 22 20H2zM12 10v4m0 3v0"/></svg>Security findings</button><button class="nav-item" data-view="reports"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7"/></svg>Reports</button><button class="nav-item" data-view="about"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6m0-10v0M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0"/></svg>About ARTEMIS</button></nav>
       <div class="sidebar-status">
         <span class="status-dot"></span>
         <div><strong>Backend</strong><span id="backendStatus">Checking...</span></div>
@@ -30,8 +27,8 @@
     <main>
       <header class="topbar">
         <div>
-          <p class="eyebrow">Security assessment</p>
           <h1 id="pageTitle">Assessment overview</h1>
+          <p class="muted" id="lastInfo">No assessment loaded</p>
         </div>
         <div class="top-actions">
           <button id="refreshButton" class="secondary-button">Refresh</button>
@@ -47,48 +44,51 @@
       <section id="errorState" class="state-card error-state" hidden>
         <strong>Unable to load assessment</strong>
         <p id="errorMessage"></p>
+        <button class="secondary-button" id="referenceButton">Show reference results</button>
       </section>
 
       <section id="overviewView" hidden>
+        <div class="notice" id="referenceNotice" hidden><strong>Reference data</strong><span>Previously verified results, not live API data.</span></div>
         <div class="notice" id="coverageNotice" hidden>
           <strong>Incomplete coverage</strong>
-          <span>Unexamined categories are unknown, not secure.</span>
+          <span id="coverageText">Unexamined categories are unknown, not secure.</span>
         </div>
 
         <div class="overview-grid">
           <article class="metric-card risk-card">
             <div class="metric-label">ARTEMIS risk</div>
-            <div class="metric-value"><span id="riskScore">--</span><small>/100</small></div>
+            <div class="ring" id="riskRing"><div class="metric-value"><span id="riskScore">--</span><small>/100</small></div></div>
             <div id="riskRating" class="rating-badge">Unknown</div>
           </article>
           <article class="metric-card">
             <div class="metric-label">Confidence</div>
             <div class="metric-value"><span id="confidenceScore">--</span><small>/100</small></div>
-            <div id="confidenceLevel" class="rating-badge">Unknown</div>
+            <div class="coverage-track"><div id="confidenceBar"></div></div><div id="confidenceLevel" class="rating-badge">Unknown</div>
           </article>
           <article class="metric-card">
             <div class="metric-label">Assessment coverage</div>
             <div class="metric-value"><span id="coverageScore">--</span><small>%</small></div>
-            <div class="small-label">Category coverage</div>
+            <div class="coverage-track"><div id="coverageMini"></div></div><div class="small-label">Category coverage</div>
           </article>
+        </div>
+
+        <div class="count-strip">
           <article class="metric-card">
             <div class="metric-label">Total checks</div>
             <div class="metric-value" id="totalChecks">--</div>
             <div class="small-label">HackMyAgent entries</div>
-          </article>
-        </div>
-
+          </article><div id="classificationGrid"></div></div>
         <div class="dashboard-grid">
           <article class="panel classification-panel">
             <div class="panel-header">
-              <div><p class="eyebrow">Finding analysis</p><h2>Classification</h2></div>
+              <div><h2>Classification</h2></div>
             </div>
-            <div class="classification-grid" id="classificationGrid"></div>
+            <div class="donut-wrap"><div id="donut" role="img" aria-label="Check distribution"></div><ul id="legend"></ul></div>
           </article>
 
           <article class="panel evidence-panel">
             <div class="panel-header">
-              <div><p class="eyebrow">Evidence quality</p><h2>Unevidenced failures</h2></div>
+              <div><h2>Unevidenced failures</h2></div>
               <span class="independent-badge">Independent metric</span>
             </div>
             <div class="evidence-value" id="unevidencedCount">--</div>
@@ -97,7 +97,7 @@
 
           <article class="panel coverage-panel">
             <div class="panel-header">
-              <div><p class="eyebrow">Coverage analysis</p><h2>Category coverage</h2></div>
+              <div><h2>Category coverage</h2></div>
             </div>
             <div class="coverage-track"><div id="coverageBar"></div></div>
             <div class="category-columns">
@@ -114,7 +114,7 @@
 
           <article class="panel scanner-panel">
             <div class="panel-header">
-              <div><p class="eyebrow">External scanner</p><h2>Scanner information</h2></div>
+              <div><h2>Scanner information</h2></div>
             </div>
             <dl class="scanner-details">
               <div><dt>Scanner</dt><dd id="scannerName">--</dd></div>
@@ -124,10 +124,14 @@
             </dl>
           </article>
         </div>
+        <article class="panel"><div class="panel-header"><h2>Recent assessments</h2></div><div id="recentList" class="history-list"></div></article>
+      </section>
+
+      <section id="findingsView" hidden>
 
         <article class="panel findings-panel">
           <div class="panel-header">
-            <div><p class="eyebrow">Evidence details</p><h2>Finding details</h2></div>
+            <div><h2>Finding details</h2></div>
             <div class="filter-buttons" id="findingFilters">
               <button class="filter active" data-status="all">All</button>
               <button class="filter" data-status="passed">Passed</button>
@@ -144,13 +148,21 @@
               <tbody id="findingsTable"></tbody>
             </table>
           </div>
-        </article>
-      </section>
-
+        </article></section>
+      <section id="newView" hidden><article class="panel narrow">
+        <h2>Start a security assessment</h2><p class="muted">Only the approved demo target can be scanned.</p>
+        <label for="target">Target</label><select id="target"><option value="target-demo">target-demo (approved)</option></select>
+        <button class="primary-button" id="startButton">Start assessment</button>
+        <div id="runStatus" role="status"></div>
+      </article></section>
+      <section id="aboutView" hidden><article class="panel narrow"><h2>AI Agent Security Assessment Framework</h2>
+        <p>Securing the Next Generation of Autonomous AI Agents.</p>
+        <p class="muted">ARTEMIS runs HackMyAgent against an approved target and reports risk, confidence and category coverage. A low risk score does not prove a target is secure.</p>
+        <p class="muted">Presented by Sujay Vegi</p></article></section>
       <section id="historyView" hidden>
         <article class="panel">
           <div class="panel-header">
-            <div><p class="eyebrow">Reports</p><h2>Assessment history</h2></div>
+            <div><h2 id="listTitle">Assessment history</h2></div>
           </div>
           <div id="historyList" class="history-list"></div>
         </article>

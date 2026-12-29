@@ -20,17 +20,6 @@ app.include_router(assessment_router)
 
 FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
 
-
-@app.get("/")
-def root():
-    return {
-        "name": "ARTEMIS",
-        "description": "AI Agent Security Assessment Framework",
-        "version": "0.2.0",
-        "status": "running",
-    }
-
-
 @app.get("/api/health")
 def health():
     return {

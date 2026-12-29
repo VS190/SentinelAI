@@ -3,6 +3,8 @@ const state = {
   assessment: null,
   findings: [],
   filter: "all",
+  view: "overview",
+  reference: false,
 };
 
 const $ = (selector) => document.querySelector(selector);
@@ -39,9 +41,11 @@ function ratingClass(value) {
 async function loadHealth() {
   try {
     await api("/api/health");
-    $("#backendStatus").textContent = "Operational";
+    $("#backendStatus").textContent = "Connected";
+    $(".status-dot").classList.remove("down");
   } catch (_) {
     $("#backendStatus").textContent = "Unavailable";
+    $(".status-dot").classList.add("down");
   }
 }
 
@@ -72,6 +76,7 @@ async function loadAssessment(id) {
   try {
     const response = await api(`/api/assessments/${encodeURIComponent(id)}`);
     const data = await response.json();
+    state.reference = false;
     state.assessmentId = id;
     state.assessment = data.assessment;
     state.findings = data.findings || [];
@@ -107,7 +112,15 @@ function renderAssessment() {
   $("#totalChecks").textContent = findingCounts.total_checks ?? "--";
 
   const unexamined = coverage.unexamined_categories || [];
-  $("#coverageNotice").hidden = unexamined.length === 0;
+  const pct = Number(coverage.coverage_percentage ?? 0);
+  $("#coverageNotice").hidden = !unexamined.length && pct >= 100;
+  $("#coverageText").textContent = `${unexamined.length || "Some"} categories were not examined. They are unknown, not secure.`;
+  $("#coverageMini").style.width = `${pct}%`;
+  $("#confidenceBar").style.width = `${Number(confidence.score || 0)}%`;
+  $("#riskRing").style.setProperty("--p", Number(risk.score || 0));
+  $("#referenceNotice").hidden = !state.reference;
+  $("#downloadButton").title = state.reference ? "Not available for reference data" : "";
+  $("#lastInfo").textContent = state.reference ? "Reference data" : `Target ${assessment.target || "unknown"}, ${formatTimestamp(assessment.created_at)}`;
   $("#coverageBar").style.width = `${Number(coverage.coverage_percentage || 0)}%`;
 
   const classifications = [
@@ -134,7 +147,27 @@ function renderAssessment() {
   $("#scannerVerdict").textContent = scanner.verdict || "--";
   $("#scanTimestamp").textContent = formatTimestamp(assessment.created_at);
 
+  renderDonut(classifications);
   renderFindings();
+  if (state.reference) {
+    $("#downloadButton").disabled = true;
+    ["examinedCategories", "unexaminedCategories"].forEach((id) => { document.getElementById(id).textContent = "Not included in reference data"; });
+    $("#recentList").textContent = "History needs the backend.";
+  } else loadList("#recentList", 5);
+  if (state.view !== "overview") $("#overviewView").hidden = true;
+}
+
+function renderDonut(rows) {
+  const colors = ["#3fcf8e", "#ef6b73", "#f2b84b", "#5b708c", "#9b8afb"];
+  const total = rows.reduce((sum, row) => sum + Number(row[1] || 0), 0) || 1;
+  let at = 0;
+  const stops = rows.map((row, i) => {
+    const from = at;
+    at += Number(row[1] || 0) / total * 100;
+    return `${colors[i]} ${from}% ${at}%`;
+  });
+  $("#donut").style.background = `conic-gradient(${stops})`;
+  $("#legend").innerHTML = rows.map((row, i) => `<li><i style="background:${colors[i]}"></i>${row[0]} <b>${escapeHtml(row[1] ?? 0)}</b></li>`).join("");
 }
 
 function renderCategories(id, categories) {
@@ -158,9 +191,9 @@ function renderFindings() {
     return;
   }
   table.innerHTML = findings.map((finding, index) =>
-    `<tr data-finding-index="${index}">
+    `<tr data-finding-index="${index}" tabindex="0">
       <td>${escapeHtml(finding.check_id || "--")}</td>
-      <td>${escapeHtml(finding.name || "--")}</td>
+      <td>${escapeHtml(finding.name || "--")}<small class="desc">${escapeHtml(finding.description || finding.message || "")}</small></td>
       <td><span class="severity-badge ${ratingClass(finding.severity)}">${escapeHtml(finding.severity || "unknown")}</span></td>
       <td>${escapeHtml(finding.category || "--")}</td>
       <td><span class="status-badge ${escapeHtml(finding.status)}">${escapeHtml(finding.status?.replace("_", " ") || "unknown")}</span></td>
@@ -172,6 +205,7 @@ function renderFindings() {
       const visibleIndex = Number(row.dataset.findingIndex);
       openFinding(findings[visibleIndex]);
     });
+    row.addEventListener("keydown", (event) => { if (event.key === "Enter") row.click(); });
   });
 }
 
@@ -186,52 +220,86 @@ function openFinding(finding) {
   $("#findingModal").hidden = false;
 }
 
-async function loadHistory() {
-  $("#loadingState").hidden = false;
-  $("#errorState").hidden = true;
-  $("#historyView").hidden = true;
+async function loadList(selector, limit) {
+  const list = $(selector);
+  list.textContent = "Loading...";
   try {
-    const response = await api("/api/assessments/history");
-    const history = await response.json();
-    $("#loadingState").hidden = true;
-    $("#historyView").hidden = false;
-    const list = $("#historyList");
+    const history = await (await api("/api/assessments/history")).json();
     if (!history.length) {
-      list.innerHTML = `<div class="state-card"><p>No saved assessments.</p></div>`;
+      list.textContent = "No saved assessments. Start one from New assessment.";
       return;
     }
-    list.innerHTML = history.map((item) =>
-      `<div class="history-item" data-assessment-id="${escapeHtml(item.assessment_id)}">
-        <div class="history-id"><strong>${escapeHtml(item.assessment_id)}</strong><span>${escapeHtml(formatTimestamp(item.created_at))}</span></div>
-        <div class="history-stat"><strong>${escapeHtml(item.risk_rating || "Unknown")}</strong><span>Risk ${escapeHtml(item.risk_score ?? "--")}/100</span></div>
-        <div class="history-stat"><strong>${escapeHtml(item.confidence_score ?? "--")}/100</strong><span>Confidence</span></div>
-        <div class="history-stat"><strong>${escapeHtml(item.coverage_percentage ?? "--")}%</strong><span>Coverage</span></div>
-        <div class="history-stat"><strong>${escapeHtml(item.total_checks ?? "--")}</strong><span>Checks</span></div>
-        <button class="secondary-button" data-view-assessment>View</button>
-      </div>`
-    ).join("");
-    [...list.querySelectorAll("[data-assessment-id]")].forEach((item) => {
-      item.addEventListener("click", async () => {
-        switchView("overview");
-        await loadAssessment(item.dataset.assessmentId);
-      });
-    });
+    list.innerHTML = history.slice(0, limit).map((item) => {
+      const id = escapeHtml(item.assessment_id);
+      const action = state.view === "reports"
+        ? `<a class="secondary-button" href="/api/assessments/${encodeURIComponent(item.assessment_id)}/download">Download JSON</a>`
+        : `<button class="secondary-button" data-id="${id}">View details</button>`;
+      const cell = (value, label) => `<div class="history-stat"><strong>${escapeHtml(value ?? "--")}</strong><span>${label}</span></div>`;
+      return `<div class="history-item"><div class="history-id"><strong>${id}</strong><span>${escapeHtml(formatTimestamp(item.created_at))}</span></div>
+        ${cell(item.target, "Target")}${cell(item.risk_score, escapeHtml(item.risk_rating || "Risk"))}${cell(item.confidence_score, "Confidence")}${cell("Completed", "Status")}${action}</div>`;
+    }).join("");
+    list.querySelectorAll("[data-id]").forEach((button) => button.addEventListener("click", () => {
+      switchView("overview");
+      loadAssessment(button.dataset.id);
+    }));
   } catch (error) {
-    $("#loadingState").hidden = true;
-    $("#errorState").hidden = false;
-    $("#errorMessage").textContent = error.message;
+    list.textContent = `Could not load history: ${error.message}`;
   }
 }
 
 function switchView(view) {
-  document.querySelectorAll(".nav-item").forEach((item) =>
-    item.classList.toggle("active", item.dataset.view === view)
-  );
-  $("#pageTitle").textContent = view === "history" ? "Assessment history" : "Assessment overview";
-  $("#overviewView").hidden = view !== "overview";
-  $("#historyView").hidden = view !== "history";
-  if (view === "history") loadHistory();
+  state.view = view;
+  const titles = { overview: "Assessment overview", new: "New assessment", history: "Assessment history", findings: "Security findings", reports: "Reports", about: "About ARTEMIS" };
+  document.querySelectorAll(".nav-item").forEach((item) => item.classList.toggle("active", item.dataset.view === view));
+  $("#pageTitle").textContent = titles[view];
+  $("#overviewView").hidden = view !== "overview" || !state.assessment;
+  $("#findingsView").hidden = view !== "findings";
+  $("#newView").hidden = view !== "new";
+  $("#aboutView").hidden = view !== "about";
+  $("#historyView").hidden = view !== "history" && view !== "reports";
+  if (view !== "overview") $("#errorState").hidden = true;
+  if (view === "history" || view === "reports") {
+    $("#listTitle").textContent = view === "reports" ? "Sanitized reports" : "Assessment history";
+    loadList("#historyList");
+  }
 }
+
+$("#startButton").addEventListener("click", async () => {
+  const button = $("#startButton");
+  const status = $("#runStatus");
+  const started = Date.now();
+  button.disabled = true;
+  const timer = setInterval(() => { status.innerHTML = `<div class="spinner"></div>Scanning, ${Math.round((Date.now() - started) / 1000)}s elapsed`; }, 500);
+  try {
+    const response = await api("/api/assessments", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ target_path: $("#target").value }) });
+    const result = await response.json();
+    clearInterval(timer);
+    status.innerHTML = `<p>Assessment completed. Risk ${escapeHtml(result.risk_assessment?.score ?? "--")}/100, confidence ${escapeHtml(result.confidence?.score ?? "--")}/100, coverage ${escapeHtml(result.coverage?.coverage_percentage ?? "--")}%.</p><button class="secondary-button" id="openResult">View results</button>`;
+    $("#openResult").addEventListener("click", () => switchView("overview"));
+    await loadAssessment(result.assessment_id);
+  } catch (error) {
+    clearInterval(timer);
+    status.textContent = `Assessment failed: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+$("#referenceButton").addEventListener("click", () => {
+  state.reference = true;
+  state.assessmentId = null;
+  state.findings = [];
+  state.assessment = {
+    assessment_id: "(reference)",
+    finding_counts: { total_checks: 37, passed_checks: 28, active_findings: 0, suppressed_findings: 1, not_applicable_checks: 8, unknown_checks: 0 },
+    risk_assessment: { score: 0, rating: "Minimal" },
+    confidence: { score: 70, level: "Medium" },
+    coverage: { coverage_percentage: 68 },
+    evidence_quality: { unevidenced_failures_reported: 36 },
+    external_scanner: { name: "HackMyAgent", score: 100, verdict: "Pass" },
+  };
+  renderAssessment();
+});
 
 document.querySelectorAll(".nav-item").forEach((item) => {
   item.addEventListener("click", () => switchView(item.dataset.view));
@@ -250,7 +318,9 @@ document.querySelectorAll(".filter").forEach((button) => {
 });
 
 $("#refreshButton").addEventListener("click", () => {
-  if (state.assessmentId) loadAssessment(state.assessmentId);
+  loadHealth();
+  if (state.view === "history" || state.view === "reports") loadList("#historyList");
+  else if (state.assessmentId) loadAssessment(state.assessmentId);
   else loadLatestAssessment();
 });
 
