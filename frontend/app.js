@@ -115,6 +115,13 @@ function renderAssessment() {
   const pct = Number(coverage.coverage_percentage ?? 0);
   $("#coverageNotice").hidden = !unexamined.length && pct >= 100;
   $("#coverageText").textContent = `${unexamined.length || "Some"} categories were not examined. They are unknown, not secure.`;
+  if (unexamined.length) {
+    $("#coverageExplanation").textContent =
+      `${pct}% coverage means ${coverage.examined_categories?.length || "some"} reported categories were examined and ${unexamined.length} were not examined. Not-examined categories do not have evidence of a pass or failure.`;
+  } else {
+    $("#coverageExplanation").textContent =
+      "All reported categories were examined. This coverage metric does not prove every possible AI-agent attack was tested.";
+  }
   $("#coverageMini").style.width = `${pct}%`;
   $("#confidenceBar").style.width = `${Number(confidence.score || 0)}%`;
   $("#riskRing").style.setProperty("--p", Number(risk.score || 0));

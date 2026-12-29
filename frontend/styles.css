@@ -71,6 +71,10 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .category-columns h3 { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
 .category-list { display: flex; flex-wrap: wrap; gap: 5px; }
 .category-chip { border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 4px 7px; font-size: 10px; color: #c7d2e2; }
+.coverage-explanation { margin: 4px 0 14px; padding: 10px 12px; border: 1px solid rgba(242,184,75,.24); border-radius: 8px; background: rgba(242,184,75,.06); }
+.coverage-explanation strong { color: var(--amber); font-size: 12px; }
+.coverage-explanation p { margin: 5px 0 0; color: #b9c5d4; font-size: 11px; line-height: 1.55; }
+.coverage-explanation p strong { color: var(--text); }
 .scanner-details { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .scanner-details div { background: var(--surface-2); border-radius: 7px; padding: 10px; }
 .scanner-details dt { color: var(--muted); font-size: 10px; }
