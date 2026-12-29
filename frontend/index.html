@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelAI Assessment Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">S</div>
+        <div>
+          <strong>SentinelAI</strong>
+          <span>Security Operations</span>
+        </div>
+      </div>
+      <nav>
+        <button class="nav-item active" data-view="overview">Overview</button>
+        <button class="nav-item" data-view="history">Assessment history</button>
+      </nav>
+      <div class="sidebar-status">
+        <span class="status-dot"></span>
+        <div><strong>Backend</strong><span id="backendStatus">Checking...</span></div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Security assessment</p>
+          <h1 id="pageTitle">Assessment overview</h1>
+        </div>
+        <div class="top-actions">
+          <button id="refreshButton" class="secondary-button">Refresh</button>
+          <button id="downloadButton" class="primary-button" disabled>Download report</button>
+        </div>
+      </header>
+
+      <section id="loadingState" class="state-card">
+        <div class="spinner"></div>
+        <p>Loading assessment data...</p>
+      </section>
+
+      <section id="errorState" class="state-card error-state" hidden>
+        <strong>Unable to load assessment</strong>
+        <p id="errorMessage"></p>
+      </section>
+
+      <section id="overviewView" hidden>
+        <div class="notice" id="coverageNotice" hidden>
+          <strong>Incomplete coverage</strong>
+          <span>Unexamined categories are unknown, not secure.</span>
+        </div>
+
+        <div class="overview-grid">
+          <article class="metric-card risk-card">
+            <div class="metric-label">SentinelAI risk</div>
+            <div class="metric-value"><span id="riskScore">--</span><small>/100</small></div>
+            <div id="riskRating" class="rating-badge">Unknown</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">Confidence</div>
+            <div class="metric-value"><span id="confidenceScore">--</span><small>/100</small></div>
+            <div id="confidenceLevel" class="rating-badge">Unknown</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">Assessment coverage</div>
+            <div class="metric-value"><span id="coverageScore">--</span><small>%</small></div>
+            <div class="small-label">Category coverage</div>
+          </article>
+          <article class="metric-card">
+            <div class="metric-label">Total checks</div>
+            <div class="metric-value" id="totalChecks">--</div>
+            <div class="small-label">HackMyAgent entries</div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel classification-panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">Finding analysis</p><h2>Classification</h2></div>
+            </div>
+            <div class="classification-grid" id="classificationGrid"></div>
+          </article>
+
+          <article class="panel evidence-panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">Evidence quality</p><h2>Unevidenced failures</h2></div>
+              <span class="independent-badge">Independent metric</span>
+            </div>
+            <div class="evidence-value" id="unevidencedCount">--</div>
+            <p id="evidenceMessage">Individual entries are not identified by the scanner.</p>
+          </article>
+
+          <article class="panel coverage-panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">Coverage analysis</p><h2>Category coverage</h2></div>
+            </div>
+            <div class="coverage-track"><div id="coverageBar"></div></div>
+            <div class="category-columns">
+              <div>
+                <h3>Examined</h3>
+                <div id="examinedCategories" class="category-list"></div>
+              </div>
+              <div>
+                <h3>Unexamined</h3>
+                <div id="unexaminedCategories" class="category-list"></div>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel scanner-panel">
+            <div class="panel-header">
+              <div><p class="eyebrow">External scanner</p><h2>Scanner information</h2></div>
+            </div>
+            <dl class="scanner-details">
+              <div><dt>Scanner</dt><dd id="scannerName">--</dd></div>
+              <div><dt>External score</dt><dd id="scannerScore">--</dd></div>
+              <div><dt>Verdict</dt><dd id="scannerVerdict">--</dd></div>
+              <div><dt>Timestamp</dt><dd id="scanTimestamp">--</dd></div>
+            </dl>
+          </article>
+        </div>
+
+        <article class="panel findings-panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Evidence details</p><h2>Finding details</h2></div>
+            <div class="filter-buttons" id="findingFilters">
+              <button class="filter active" data-status="all">All</button>
+              <button class="filter" data-status="passed">Passed</button>
+              <button class="filter" data-status="active">Active</button>
+              <button class="filter" data-status="suppressed">Suppressed</button>
+              <button class="filter" data-status="not_applicable">Not applicable</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Check</th><th>Name</th><th>Severity</th><th>Category</th><th>Status</th></tr>
+              </thead>
+              <tbody id="findingsTable"></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section id="historyView" hidden>
+        <article class="panel">
+          <div class="panel-header">
+            <div><p class="eyebrow">Reports</p><h2>Assessment history</h2></div>
+          </div>
+          <div id="historyList" class="history-list"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <div id="findingModal" class="modal" hidden>
+    <button class="modal-backdrop" data-close-modal aria-label="Close"></button>
+    <section class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div><p class="eyebrow" id="modalCheckId"></p><h2 id="modalName"></h2></div>
+        <button class="icon-button" data-close-modal aria-label="Close">&times;</button>
+      </div>
+      <div id="modalBadges" class="modal-badges"></div>
+      <div class="modal-section"><h3>Description</h3><p id="modalDescription"></p></div>
+      <div class="modal-section"><h3>Guidance</h3><p id="modalGuidance"></p></div>
+    </section>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

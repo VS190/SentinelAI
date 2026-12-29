@@ -1,0 +1,11 @@
+﻿node_modules/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+
+# Prevent accidental commits of sensitive files
+secrets.json
+*.pem
+*.key

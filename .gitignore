@@ -1,0 +1,57 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+secrets.json
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+*credential*
+*secret*
+*token*
+
+# Python
+.venv/
+venv/
+env/
+.virtualenv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Node.js
+node_modules/
+dist/
+build/
+.npm/
+coverage/
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+*.swp
+__pycache__/
+*.pyc
+
+# Security scanner backups
+.hackmyagent-backup/
+backups/
+
+# Scanner reports may contain raw evidence or target details.
+reports/
+*.sarif
